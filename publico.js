@@ -1,5 +1,5 @@
 // =================== PÁGINA PÚBLICA ===================
-const SITE = 'https://devautos.github.io/onde-vai-passar/';
+const SITE = 'https://brunorb99.github.io/onde-vai-passar/';
 const DURACAO_AOVIVO = 150 * 60000;      // 2h30
 const DURACAO_AGENDA = 120 * 60000;      // 2h
 
@@ -143,12 +143,10 @@ function renderNavegacao() {
   $('btnHoje').classList.toggle('ativa', data === hojeStr());
   $('btnAmanha').classList.toggle('ativa', data === amanhaStr());
   const outra = data !== hojeStr() && data !== amanhaStr();
-  const proximos = [2, 3, 4, 5, 6, 7, 8].map(n => new Date(Date.parse(hojeStr() + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10));
   const comJogos = jogosTodos.map(j => j.data).concat(outra ? data : []);
-  const futuras = [...new Set(proximos.concat(comJogos.filter(d => d > amanhaStr())))].sort();
   const passadas = [...new Set(comJogos.filter(d => d < hojeStr()))].sort().reverse();
   const opcoes = (titulo, datas) => datas.length ? `<optgroup label="${titulo}">${datas.map(d => `<option value="${esc(d)}">${rotulo(d)}</option>`).join('')}</optgroup>` : '';
-  $('outraData').innerHTML = '<option value="">Outras datas</option>' + opcoes('Próximos dias', futuras) + opcoes('Anteriores', passadas);
+  $('outraData').innerHTML = '<option value="">Datas anteriores</option>' + opcoes('Anteriores', passadas);
   $('outraData').value = outra ? data : '';
   $('outraData').classList.toggle('ativa', outra);
 }
