@@ -36,7 +36,7 @@ function selecionarDestaques(jogos) {
 }
 
 // ---------- Cabeçalho dos campeonatos: bandeira + bola ----------
-const BOLAS = { 'futebol': '⚽', 'basquete': '🏀', 'futebol americano': '🏈', 'volei': '🏐' };
+const BOLAS = { 'futebol': '⚽', 'basquete': '🏀', 'futebol americano': '🏈', 'volei': '🏐', 'tenis': '🎾', 'hoquei no gelo': '🏒' };
 const bolaDoEsporte = esporte => BOLAS[normalizar(esporte)] || '';
 function emojisDoGrupo(j) {
   const bandeira = String(j.bandeiraCampeonato || '').trim(), bola = bolaDoEsporte(j.esporte);

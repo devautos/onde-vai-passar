@@ -60,7 +60,31 @@ function escudo(img, nome, x, y) {
   }
 }
 
-function linha(j, imgs, y, alt) {
+// Esporte individual/duplas: nome já vem com bandeira; só bandeira + nome, sem círculo
+const ESPORTES_INDIVIDUAIS = /^(tenis)$/;
+function separarBandeira(nome) {
+  const m = String(nome || '').trim().match(/^(\p{Regional_Indicator}\p{Regional_Indicator}|\p{Extended_Pictographic}\uFE0F?)\s+(.+)$/u);
+  return m ? { bandeira: m[1], nome: m[2] } : { bandeira: '', nome: String(nome || '') };
+}
+function lado(j, img, nomeCompleto, xEscudo, xNome, larguraNome, meio, imgsEmoji) {
+  const individual = ESPORTES_INDIVIDUAIS.test(normalizar(j.esporte)) || normalizar(j.esporte) === 'tenis';
+  const { bandeira, nome } = separarBandeira(nomeCompleto);
+  if (individual || bandeira) {
+    let x = xEscudo;
+    if (bandeira) {
+      const imgB = imgsEmoji && imgsEmoji.get(bandeira);
+      if (imgB) ctx.drawImage(imgB, x, meio - 22, 44, 44);
+      else { ctx.font = "40px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif"; ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(bandeira, x, meio, 52); }
+      x += 58;
+    }
+    ajustar(nome, x, meio, larguraNome + (xNome - x), 46, 30);
+  } else {
+    escudo(img, nomeCompleto, xEscudo, meio);
+    ajustar(nomeCompleto, xNome, meio, larguraNome, 46, 30);
+  }
+}
+
+function linha(j, imgs, y, alt, imgsEmoji) {
   const meio = y + alt / 2;
   const madrugada = j.horario < '06:00';
   caixa(40, y, 1520, alt, '#1c2230');
@@ -70,15 +94,12 @@ function linha(j, imgs, y, alt) {
     caixa(72, meio + 17, 136, 30, '#312e81', 8);
     escrever('madrugada', 140, meio + 32, '#c7d2fe', 22, 'center');
   }
-  escudo(imgs[0], j.mandante, 235, meio);
-  ajustar(j.mandante, 327, meio, 390, 46, 30);
+  lado(j, imgs[0], j.mandante, 235, 327, 390, meio, imgsEmoji);
   escrever('x', 746, meio, '#94a3b8', 36, 'center');
-  escudo(imgs[1], j.visitante, 776, meio);
-  ajustar(j.visitante, 868, meio, 374, 46, 30);
-  // Canal principal: o primeiro de grande alcance ou, se não houver, o primeiro
+  lado(j, imgs[1], j.visitante, 776, 868, 374, meio, imgsEmoji);
+  // Canal principal: primeiro cadastrado, já em ordem de acessibilidade
   const canais = listaCanais(j);
-  const canal = canais.find(c => CANAIS_POPULARES.test(normalizar(c))) || canais[0];
-  if (!canal) return;
+  const canal = canais[0] || 'Sem transmissão oficial confirmada no Brasil';
   const chave = Object.keys(MARCAS).find(k => normalizar(canal) === k || normalizar(canal).startsWith(k + ' '));
   const [cor, texto = '#fff'] = MARCAS[chave] || ['#374151'];
   caixa(1260, meio - 33, 276, 66, cor, 12);
